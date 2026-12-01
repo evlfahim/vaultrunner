@@ -1,60 +1,96 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import './style.css';
+import { generateLevel, hashSeed } from './core/level.ts';
+import { Game, type GhostTrail } from './core/game.ts';
+import { Storage } from './core/storage.ts';
+import type { Difficulty } from './core/types.ts';
+import { Renderer } from './ui/render.ts';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const params = new URLSearchParams(window.location.search);
+const seedParam = params.get('seed');
+const seed = seedParam !== null ? hashSeed(seedParam) : Math.floor(Math.random() * 0xffffffff);
 
-<div class="ticks"></div>
+const storage = Storage.fromLocalStorage();
+const settings = storage.getSettings();
+const difficulty: Difficulty = settings.difficulty;
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const canvasEl = document.querySelector<HTMLCanvasElement>('#game');
+if (!canvasEl) throw new Error('Canvas #game not found');
+const canvas: HTMLCanvasElement = canvasEl;
+const renderer = new Renderer(canvas);
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+let game = new Game(generateLevel(seed, difficulty), { ghosts: storage.getGhosts() });
+let lastTime = 0;
+let runEnded = false;
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+function currentGhosts(): GhostTrail[] {
+  return storage.getGhosts();
+}
+
+function endRun(): void {
+  if (runEnded) return;
+  runEnded = true;
+  const ghost = game.getGhost();
+  storage.addGhost(ghost);
+  storage.recordRun(game.score, seed, difficulty);
+}
+
+function restart(): void {
+  runEnded = false;
+  game = new Game(generateLevel(seed, difficulty), { ghosts: currentGhosts() });
+}
+
+function frame(time: number): void {
+  const dt = lastTime === 0 ? 0 : Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+  if (game.status === 'running') {
+    game.tick(dt);
+    const st: string = game.status;
+    if (st === 'finished' || st === 'crashed') endRun();
+  }
+  renderer.render(game, { reducedMotion: storage.getSettings().reducedMotion, timeMs: time });
+  requestAnimationFrame(frame);
+}
+
+function onKeyDown(e: KeyboardEvent): void {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    e.preventDefault();
+    game.shift(-1);
+  } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    e.preventDefault();
+    game.shift(1);
+  } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+    game.togglePause();
+  } else if (e.key === 'r' || e.key === 'R' || e.key === 'Enter' || e.key === ' ') {
+    if (game.status === 'finished' || game.status === 'crashed') restart();
+    else if (game.status === 'paused' && e.key !== ' ') game.resume();
+  }
+}
+
+// Tap/click on canvas: left/right halves shift; tap while paused/finished resumes/restarts.
+function onCanvasPointer(e: PointerEvent): void {
+  if (game.status === 'paused') { game.resume(); return; }
+  if (game.status === 'finished' || game.status === 'crashed') { restart(); return; }
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  game.shift(x < rect.width / 2 ? -1 : 1);
+}
+
+const btnLeft = document.querySelector<HTMLButtonElement>('#btn-left');
+const btnRight = document.querySelector<HTMLButtonElement>('#btn-right');
+btnLeft?.addEventListener('pointerdown', (e) => { e.preventDefault(); game.shift(-1); });
+btnRight?.addEventListener('pointerdown', (e) => { e.preventDefault(); game.shift(1); });
+
+window.addEventListener('keydown', onKeyDown);
+canvas.addEventListener('pointerdown', onCanvasPointer);
+window.addEventListener('resize', () => renderer.resize());
+
+renderer.resize();
+requestAnimationFrame(frame);
+
+// Expose for smoke tests / debugging.
+(window as unknown as { __vaultRunner: unknown }).__vaultRunner = {
+  get game() { return game; },
+  restart,
+  seed,
+  difficulty,
+};
