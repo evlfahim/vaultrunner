@@ -58,6 +58,10 @@ function restart(): void {
 
 function setDifficulty(next: Difficulty): void {
   if (next === difficulty) return;
+  // Record the in-progress run (ghost + best score) before discarding it.
+  if (!runEnded && (game.distance > 0 || game.score > 0 || game.cleared > 0 || game.missed > 0)) {
+    endRun();
+  }
   difficulty = next;
   storage.setSettings({ difficulty: next });
   syncDifficultyButtons();
