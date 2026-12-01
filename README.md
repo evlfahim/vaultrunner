@@ -2,7 +2,33 @@
 
 A browser runner where shifting vault doors and memory cues force rerouting — every run teaches the player what the vault remembers.
 
-## How to run
+![VaultRunner screenshot](docs/screenshots/vault-runner.png)
+
+## Why it's better than the alternatives
+
+| Project | What it does | What it misses |
+| --- | --- | --- |
+| [kAvindu-gh/memory-glitch-runner](https://github.com/kAvindu-gh/memory-glitch-runner) | Ghost echoes | No door-shifting memory mechanic |
+| [waazy-w/LeeLink](https://github.com/waazy-w/LeeLink) | Automatic memory tracking | No player-facing cue/reroute gameplay |
+| [Richard-Vesely/kid-games-openclaw](https://github.com/Richard-Vesely/kid-games-openclaw) | Generic memory cards | No runner structure |
+| [syahiidkamil/Software-Engineer-AI-Agent-Atlas](https://github.com/syahiidkamil/Software-Engineer-AI-Agent-Atlas) | Project memory | Not in-game memory |
+| **VaultRunner** | Runner + shifting doors + recall cues | — |
+
+Memory is the mechanic, not a decoration: before a door shifts, it flashes a short cue sequence of lanes. You must recall it and be in the right lane when you pass the door.
+
+## Features
+
+- Auto-runner with lane/door-shift rerouting (arrow keys or tap)
+- Memory cue system: doors flash a short sequence before they shift — recall it to pick the right lane
+- Ghost echoes from previous runs (failed attempts leave a translucent trail)
+- Three difficulty tiers (Easy / Medium / Hard) with escalating cue length and door-shift frequency
+- Score + best-run persistence via localStorage
+- Deterministic seeded level generation — runs are reproducible and shareable (`?seed=...`)
+- Pause/restart, mute, and reduced-motion support
+- Crash mechanic: three consecutive missed doors end the run
+- Core game logic in a framework-free TypeScript module with unit tests
+
+## Install and run
 
 ```bash
 npm install
