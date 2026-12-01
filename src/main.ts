@@ -48,6 +48,7 @@ function endRun(): void {
   runEnded = true;
   const ghost = game.getGhost();
   storage.addGhost(ghost);
+  game.addGhost(ghost); // render the just-finished ghost immediately
   storage.recordRun(game.score, seed, difficulty);
 }
 
