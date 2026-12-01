@@ -27,7 +27,7 @@ TypeScript + Vite + plain Canvas/DOM, no paid services, localStorage persistence
 Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or WASI-style plugin by importing the core and rendering it in a content script or iframe — the runner is a self-contained web component with no external dependencies
 
 ## Steps
-- [ ] 1. npm create vite@latest vault-runner -- --template vanilla-ts; install vitest and jsdom
+- [x] 1. npm create vite@latest vault-runner -- --template vanilla-ts; install vitest and jsdom
 - [ ] 2. Write src/core/types.ts and src/core/level.ts: seeded RNG, door/cue/lane model, deterministic level generator
 - [ ] 3. Write src/core/game.ts: pure update loop (tick, shift, cue recall, ghost echoes, scoring) with no DOM access
 - [ ] 4. Write src/core/storage.ts: localStorage wrapper for best score and settings, injectable for tests
