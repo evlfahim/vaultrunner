@@ -58,6 +58,7 @@ export class Game {
   private lastTrailDistance = 0;
   private cueTimer = 0;
   private cueDoorId: number | null = null;
+  private events: string[] = [];
 
   constructor(level: Level, options: GameOptions = {}) {
     this.level = level;
@@ -100,6 +101,7 @@ export class Game {
     const next = this.lane + dir;
     if (next < 0 || next >= this.level.laneCount) return this.lane;
     this.lane = next as Lane;
+    this.events.push('shift');
     return this.lane;
   }
 
@@ -162,18 +164,28 @@ export class Game {
           this.combo++;
           this.bestCombo = Math.max(this.bestCombo, this.combo);
           this.score += 100 + (this.combo - 1) * 25;
+          this.events.push('clear');
         } else {
           d.state = 'missed';
           this.missed++;
           this.combo = 0;
+          this.events.push('miss');
         }
       }
     }
 
     if (this.distance >= this.level.length) {
       this.status = 'finished';
+      this.events.push('finish');
       this.trail.push({ distance: this.level.length, lane: this.lane });
     }
+  }
+
+  /** Drain queued gameplay events (shift/clear/miss/finish/crash). */
+  drainEvents(): string[] {
+    const out = this.events;
+    this.events = [];
+    return out;
   }
 
   /** Build a ghost trail from this run (call when the run ends). */

@@ -4,6 +4,7 @@ import { Game, type GhostTrail } from './core/game.ts';
 import { Storage } from './core/storage.ts';
 import type { Difficulty } from './core/types.ts';
 import { Renderer } from './ui/render.ts';
+import { SoundEngine } from './ui/sound.ts';
 
 const params = new URLSearchParams(window.location.search);
 const seedParam = params.get('seed');
@@ -12,6 +13,16 @@ const seed = seedParam !== null ? hashSeed(seedParam) : Math.floor(Math.random()
 const storage = Storage.fromLocalStorage();
 const settings = storage.getSettings();
 let difficulty: Difficulty = settings.difficulty;
+const sound = new SoundEngine();
+sound.muted = settings.muted;
+
+// First-run: respect the OS reduced-motion preference.
+try {
+  if (!localStorage.getItem('vault-runner:settings') && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    storage.setSettings({ reducedMotion: true });
+    sound.muted = storage.getSettings().muted;
+  }
+} catch { /* ignore */ }
 
 const canvasEl = document.querySelector<HTMLCanvasElement>('#game');
 if (!canvasEl) throw new Error('Canvas #game not found');
@@ -25,7 +36,40 @@ function setDifficulty(next: Difficulty): void {
   difficulty = next;
   storage.setSettings({ difficulty: next });
   syncDifficultyButtons();
+syncToggleButtons();
+
+function toggleMute(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ muted: !st.muted });
+  syncToggleButtons();
+}
+
+function toggleMotion(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ reducedMotion: !st.reducedMotion });
+  syncToggleButtons();
+}
+
+const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
+const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
+muteBtn?.addEventListener('click', () => { sound.unlock(); toggleMute(); });
+motionBtn?.addEventListener('click', () => { sound.unlock(); toggleMotion(); });
   restart();
+}
+
+function syncToggleButtons(): void {
+  const st = storage.getSettings();
+  const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
+  const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
+  if (muteBtn) {
+    muteBtn.setAttribute('aria-pressed', String(st.muted));
+    muteBtn.textContent = st.muted ? '🔇' : '🔊';
+  }
+  if (motionBtn) {
+    motionBtn.setAttribute('aria-pressed', String(st.reducedMotion));
+    motionBtn.textContent = st.reducedMotion ? '🐢' : '🐇';
+  }
+  sound.muted = st.muted;
 }
 
 function syncDifficultyButtons(): void {
@@ -62,6 +106,12 @@ function frame(time: number): void {
     if (st === 'finished' || st === 'crashed') endRun();
   }
   const settingsNow = storage.getSettings();
+  for (const ev of game.drainEvents()) {
+    if (ev === 'shift') sound.play('shift');
+    else if (ev === 'clear') sound.play('clear');
+    else if (ev === 'miss') sound.play('miss');
+    else if (ev === 'finish') sound.play('finish');
+  }
   renderer.render(game, {
     reducedMotion: settingsNow.reducedMotion,
     timeMs: time,
@@ -71,6 +121,7 @@ function frame(time: number): void {
 }
 
 function onKeyDown(e: KeyboardEvent): void {
+  sound.unlock();
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
     e.preventDefault();
     game.shift(-1);
@@ -79,6 +130,11 @@ function onKeyDown(e: KeyboardEvent): void {
     game.shift(1);
   } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
     game.togglePause();
+    sound.play('pause');
+  } else if (e.key === 'm' || e.key === 'M') {
+    toggleMute();
+  } else if (e.key === 'v' || e.key === 'V') {
+    toggleMotion();
   } else if (e.key === 'r' || e.key === 'R' || e.key === 'Enter' || e.key === ' ') {
     if (game.status === 'finished' || game.status === 'crashed') restart();
     else if (game.status === 'paused' && e.key !== ' ') game.resume();
@@ -87,6 +143,7 @@ function onKeyDown(e: KeyboardEvent): void {
 
 // Tap/click on canvas: left/right halves shift; tap while paused/finished resumes/restarts.
 function onCanvasPointer(e: PointerEvent): void {
+  sound.unlock();
   if (game.status === 'paused') { game.resume(); return; }
   if (game.status === 'finished' || game.status === 'crashed') { restart(); return; }
   const rect = canvas.getBoundingClientRect();
@@ -101,6 +158,24 @@ document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forE
   });
 });
 syncDifficultyButtons();
+syncToggleButtons();
+
+function toggleMute(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ muted: !st.muted });
+  syncToggleButtons();
+}
+
+function toggleMotion(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ reducedMotion: !st.reducedMotion });
+  syncToggleButtons();
+}
+
+const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
+const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
+muteBtn?.addEventListener('click', () => { sound.unlock(); toggleMute(); });
+motionBtn?.addEventListener('click', () => { sound.unlock(); toggleMotion(); });
 
 const btnLeft = document.querySelector<HTMLButtonElement>('#btn-left');
 const btnRight = document.querySelector<HTMLButtonElement>('#btn-right');
@@ -119,6 +194,8 @@ requestAnimationFrame(frame);
   get game() { return game; },
   restart,
   setDifficulty,
+  toggleMute,
+  toggleMotion,
   seed,
   get difficulty() { return difficulty; },
 };

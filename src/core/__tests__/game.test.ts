@@ -128,3 +128,18 @@ describe('ghosts', () => {
     expect(ghost.samples.length).toBeGreaterThan(0);
   });
 });
+
+describe('game events', () => {
+  it('queues shift/clear/miss/finish events and drains them', () => {
+    const level = generateLevel(42, 'easy');
+    const game = new Game(level);
+    game.shift(1);
+    expect(game.drainEvents()).toContain('shift');
+    expect(game.drainEvents()).toEqual([]);
+    // run to completion
+    let guard = 0;
+    while (game.status === 'running' && guard++ < 10000) game.tick(0.05);
+    const evs = game.drainEvents();
+    expect(evs).toContain('finish');
+  });
+});
