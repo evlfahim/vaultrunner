@@ -34,7 +34,7 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 - [x] 5. Add vitest unit tests for level generation, cue recall, and scoring; run npx vitest run
 - [x] 6. Build src/ui/render.ts: canvas renderer for runner, doors, cues, ghost echoes, and HUD
 - [x] 7. Build src/main.ts: input handling (arrows/tap), game loop, pause/restart, wire core to UI
-- [ ] 8. Add three difficulty tiers and cue-length scaling; verify with a headless smoke test
+- [x] 8. Add three difficulty tiers and cue-length scaling; verify with a headless smoke test
 - [ ] 9. Add localStorage persistence for best score and settings; verify reload keeps best run
 - [ ] 10. Add reduced-motion and mute toggles; verify via manual checklist
 - [ ] 11. Add seeded shareable level URLs (?seed=) and verify two loads of the same seed produce identical levels

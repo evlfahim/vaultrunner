@@ -1,4 +1,4 @@
-import type { Door, Difficulty, Lane, Level } from './types.ts';
+import { DIFFICULTY_RUNTIME, type Door, type Difficulty, type Lane, type Level } from './types.ts';
 
 /** A recorded trail from a previous run, rendered as a translucent ghost. */
 export interface GhostTrail {
@@ -61,9 +61,10 @@ export class Game {
 
   constructor(level: Level, options: GameOptions = {}) {
     this.level = level;
-    this.speed = options.speed ?? DEFAULT_SPEED;
-    this.cueRange = options.cueRange ?? DEFAULT_CUE_RANGE;
-    this.cueInterval = options.cueInterval ?? DEFAULT_CUE_INTERVAL;
+    const runtime = DIFFICULTY_RUNTIME[level.difficulty];
+    this.speed = options.speed ?? runtime?.speed ?? DEFAULT_SPEED;
+    this.cueRange = options.cueRange ?? runtime?.cueRange ?? DEFAULT_CUE_RANGE;
+    this.cueInterval = options.cueInterval ?? runtime?.cueInterval ?? DEFAULT_CUE_INTERVAL;
     this.ghosts = options.ghosts ? [...options.ghosts] : [];
     this.maxGhosts = options.maxGhosts ?? 3;
     this.doors = level.doors.map((door) => ({ door, state: 'pending' as const }));

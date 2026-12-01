@@ -8,6 +8,14 @@
   </head>
   <body>
     <div id="app">
+      <div id="topbar">
+        <span id="title">VaultRunner</span>
+        <div id="difficulty-controls" role="group" aria-label="Difficulty">
+          <button type="button" data-difficulty="easy">Easy</button>
+          <button type="button" data-difficulty="medium">Medium</button>
+          <button type="button" data-difficulty="hard">Hard</button>
+        </div>
+      </div>
       <canvas id="game" aria-label="VaultRunner game canvas"></canvas>
       <div id="touch-controls" aria-hidden="true">
         <button id="btn-left" type="button" aria-label="Shift left">←</button>

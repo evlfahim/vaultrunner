@@ -11,7 +11,7 @@ const seed = seedParam !== null ? hashSeed(seedParam) : Math.floor(Math.random()
 
 const storage = Storage.fromLocalStorage();
 const settings = storage.getSettings();
-const difficulty: Difficulty = settings.difficulty;
+let difficulty: Difficulty = settings.difficulty;
 
 const canvasEl = document.querySelector<HTMLCanvasElement>('#game');
 if (!canvasEl) throw new Error('Canvas #game not found');
@@ -19,6 +19,20 @@ const canvas: HTMLCanvasElement = canvasEl;
 const renderer = new Renderer(canvas);
 
 let game = new Game(generateLevel(seed, difficulty), { ghosts: storage.getGhosts() });
+
+function setDifficulty(next: Difficulty): void {
+  if (next === difficulty) return;
+  difficulty = next;
+  storage.setSettings({ difficulty: next });
+  syncDifficultyButtons();
+  restart();
+}
+
+function syncDifficultyButtons(): void {
+  document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.difficulty === difficulty));
+  });
+}
 let lastTime = 0;
 let runEnded = false;
 
@@ -75,6 +89,14 @@ function onCanvasPointer(e: PointerEvent): void {
   game.shift(x < rect.width / 2 ? -1 : 1);
 }
 
+document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const d = btn.dataset.difficulty as Difficulty | undefined;
+    if (d === 'easy' || d === 'medium' || d === 'hard') setDifficulty(d);
+  });
+});
+syncDifficultyButtons();
+
 const btnLeft = document.querySelector<HTMLButtonElement>('#btn-left');
 const btnRight = document.querySelector<HTMLButtonElement>('#btn-right');
 btnLeft?.addEventListener('pointerdown', (e) => { e.preventDefault(); game.shift(-1); });
@@ -91,6 +113,7 @@ requestAnimationFrame(frame);
 (window as unknown as { __vaultRunner: unknown }).__vaultRunner = {
   get game() { return game; },
   restart,
+  setDifficulty,
   seed,
-  difficulty,
+  get difficulty() { return difficulty; },
 };

@@ -45,3 +45,16 @@ export const DIFFICULTY_SPECS: Record<Difficulty, DifficultySpec> = {
   medium: { cueLength: 3, doorCount: 16, shiftFrequency: 1.5 },
   hard: { cueLength: 4, doorCount: 22, shiftFrequency: 2.2 },
 };
+
+/** Runtime tuning derived from difficulty: speed, cue flash timing, cue range. */
+export interface DifficultyRuntime {
+  speed: number;
+  cueInterval: number;
+  cueRange: number;
+}
+
+export const DIFFICULTY_RUNTIME: Record<Difficulty, DifficultyRuntime> = {
+  easy: { speed: 210, cueInterval: 0.36, cueRange: 260 },
+  medium: { speed: 260, cueInterval: 0.28, cueRange: 220 },
+  hard: { speed: 320, cueInterval: 0.21, cueRange: 180 },
+};
