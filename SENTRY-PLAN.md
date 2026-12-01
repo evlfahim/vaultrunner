@@ -28,7 +28,7 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 
 ## Steps
 - [x] 1. npm create vite@latest vault-runner -- --template vanilla-ts; install vitest and jsdom
-- [ ] 2. Write src/core/types.ts and src/core/level.ts: seeded RNG, door/cue/lane model, deterministic level generator
+- [x] 2. Write src/core/types.ts and src/core/level.ts: seeded RNG, door/cue/lane model, deterministic level generator
 - [ ] 3. Write src/core/game.ts: pure update loop (tick, shift, cue recall, ghost echoes, scoring) with no DOM access
 - [ ] 4. Write src/core/storage.ts: localStorage wrapper for best score and settings, injectable for tests
 - [ ] 5. Add vitest unit tests for level generation, cue recall, and scoring; run npx vitest run

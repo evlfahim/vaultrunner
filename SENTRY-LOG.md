@@ -1,0 +1,1 @@
+- 2026-12-01 13:29 Step 1 done: Scaffolded Vite vanilla-ts project at repo root (moved out of vault-runner/ subfolder, restored original .gitignore), installed vitest 5.1.2 and jsdom 31, added test scripts, verified `npm run build` succeeds.
