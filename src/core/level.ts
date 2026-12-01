@@ -45,7 +45,7 @@ export function generateLevel(seed: number, difficulty: Difficulty): Level {
     const shiftFrom = pickLane(rng);
     let shiftTo = pickLane(rng);
     if (shiftTo === shiftFrom) shiftTo = ((shiftFrom + 1) % LANE_COUNT) as Lane;
-    doors.push({ id: i, distance: Math.max(0, distance), cue, correctLane, shiftFrom, shiftTo });
+    doors.push({ id: i, distance: Math.min(length, Math.max(0, distance)), cue, correctLane, shiftFrom, shiftTo });
   }
 
   doors.sort((a, b) => a.distance - b.distance);
