@@ -36,77 +36,6 @@ const canvas: HTMLCanvasElement = canvasEl;
 const renderer = new Renderer(canvas);
 
 let game = new Game(generateLevel(seed, difficulty), { ghosts: storage.getGhosts() });
-
-function setDifficulty(next: Difficulty): void {
-  if (next === difficulty) return;
-  difficulty = next;
-  storage.setSettings({ difficulty: next });
-  syncDifficultyButtons();
-syncToggleButtons();
-
-function toggleMute(): void {
-  const st = storage.getSettings();
-  storage.setSettings({ muted: !st.muted });
-  syncToggleButtons();
-}
-
-function toggleMotion(): void {
-  const st = storage.getSettings();
-  storage.setSettings({ reducedMotion: !st.reducedMotion });
-  syncToggleButtons();
-}
-
-const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
-shareBtn?.addEventListener('click', async () => {
-  const url = shareUrl(window.location.origin, window.location.pathname, seedParam);
-  try {
-    await navigator.clipboard.writeText(url);
-    shareBtn.textContent = '✓';
-    setTimeout(() => { shareBtn.textContent = '🔗'; }, 1200);
-  } catch {
-    window.prompt('Copy this link:', url);
-  }
-});
-
-const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
-const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
-muteBtn?.addEventListener('click', () => { sound.unlock(); toggleMute(); });
-motionBtn?.addEventListener('click', () => { sound.unlock(); toggleMotion(); });
-  restart();
-}
-
-function syncToggleButtons(): void {
-  const st = storage.getSettings();
-  const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
-shareBtn?.addEventListener('click', async () => {
-  const url = shareUrl(window.location.origin, window.location.pathname, seedParam);
-  try {
-    await navigator.clipboard.writeText(url);
-    shareBtn.textContent = '✓';
-    setTimeout(() => { shareBtn.textContent = '🔗'; }, 1200);
-  } catch {
-    window.prompt('Copy this link:', url);
-  }
-});
-
-const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
-  const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
-  if (muteBtn) {
-    muteBtn.setAttribute('aria-pressed', String(st.muted));
-    muteBtn.textContent = st.muted ? '🔇' : '🔊';
-  }
-  if (motionBtn) {
-    motionBtn.setAttribute('aria-pressed', String(st.reducedMotion));
-    motionBtn.textContent = st.reducedMotion ? '🐢' : '🐇';
-  }
-  sound.muted = st.muted;
-}
-
-function syncDifficultyButtons(): void {
-  document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.difficulty === difficulty));
-  });
-}
 let lastTime = 0;
 let runEnded = false;
 
@@ -125,6 +54,48 @@ function endRun(): void {
 function restart(): void {
   runEnded = false;
   game = new Game(generateLevel(seed, difficulty), { ghosts: currentGhosts() });
+}
+
+function setDifficulty(next: Difficulty): void {
+  if (next === difficulty) return;
+  difficulty = next;
+  storage.setSettings({ difficulty: next });
+  syncDifficultyButtons();
+  syncToggleButtons();
+  restart();
+}
+
+function toggleMute(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ muted: !st.muted });
+  syncToggleButtons();
+}
+
+function toggleMotion(): void {
+  const st = storage.getSettings();
+  storage.setSettings({ reducedMotion: !st.reducedMotion });
+  syncToggleButtons();
+}
+
+function syncToggleButtons(): void {
+  const st = storage.getSettings();
+  const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
+  const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
+  if (muteBtn) {
+    muteBtn.setAttribute('aria-pressed', String(st.muted));
+    muteBtn.textContent = st.muted ? '🔇' : '🔊';
+  }
+  if (motionBtn) {
+    motionBtn.setAttribute('aria-pressed', String(st.reducedMotion));
+    motionBtn.textContent = st.reducedMotion ? '🐢' : '🐇';
+  }
+  sound.muted = st.muted;
+}
+
+function syncDifficultyButtons(): void {
+  document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.difficulty === difficulty));
+  });
 }
 
 function frame(time: number): void {
@@ -181,26 +152,14 @@ function onCanvasPointer(e: PointerEvent): void {
   game.shift(x < rect.width / 2 ? -1 : 1);
 }
 
+// --- Listener registration (once, at module level) ---
+
 document.querySelectorAll<HTMLButtonElement>('#difficulty-controls button').forEach((btn) => {
   btn.addEventListener('click', () => {
     const d = btn.dataset.difficulty as Difficulty | undefined;
     if (d === 'easy' || d === 'medium' || d === 'hard') setDifficulty(d);
   });
 });
-syncDifficultyButtons();
-syncToggleButtons();
-
-function toggleMute(): void {
-  const st = storage.getSettings();
-  storage.setSettings({ muted: !st.muted });
-  syncToggleButtons();
-}
-
-function toggleMotion(): void {
-  const st = storage.getSettings();
-  storage.setSettings({ reducedMotion: !st.reducedMotion });
-  syncToggleButtons();
-}
 
 const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
 shareBtn?.addEventListener('click', async () => {
@@ -228,6 +187,8 @@ window.addEventListener('keydown', onKeyDown);
 canvas.addEventListener('pointerdown', onCanvasPointer);
 window.addEventListener('resize', () => renderer.resize());
 
+syncDifficultyButtons();
+syncToggleButtons();
 renderer.resize();
 requestAnimationFrame(frame);
 
