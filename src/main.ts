@@ -117,6 +117,7 @@ function frame(time: number): void {
     else if (ev === 'clear') sound.play('clear');
     else if (ev === 'miss') sound.play('miss');
     else if (ev === 'finish') sound.play('finish');
+    else if (ev === 'crash') sound.play('crash');
   }
   renderer.render(game, {
     reducedMotion: settingsNow.reducedMotion,

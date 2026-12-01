@@ -42,4 +42,4 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 - [x] 13. Deduplicate listener registration in main.ts: register mute/motion/share/difficulty listeners once at module level, not inside setDifficulty()
 - [x] 14. Record the previous run (ghost + best score) before restart() in setDifficulty(), or call endRun()/recordRun() before discarding the run
 - [x] 15. Render the just-finished ghost immediately by updating the current Game's ghosts array in endRun() or re-reading storage after finish
-- [ ] 16. Remove the unused 'crashed' status/renderer branch or implement a crash mechanic
+- [x] 16. Remove the unused 'crashed' status/renderer branch or implement a crash mechanic

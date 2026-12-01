@@ -27,6 +27,8 @@ export interface GameOptions {
   ghosts?: GhostTrail[];
   /** Max ghost trails kept. */
   maxGhosts?: number;
+  /** Consecutive missed doors that end the run in a crash. Default 3. */
+  maxConsecutiveMisses?: number;
 }
 
 const DEFAULT_CUE_RANGE = 220;
@@ -51,6 +53,7 @@ export class Game {
   missed = 0;
   ghosts: GhostTrail[];
   private maxGhosts: number;
+  private maxConsecutiveMisses: number;
   private cueRange: number;
   private cueInterval: number;
   private doors: DoorState[];
@@ -59,6 +62,7 @@ export class Game {
   private cueTimer = 0;
   private cueDoorId: number | null = null;
   private events: string[] = [];
+  private consecutiveMisses = 0;
 
   constructor(level: Level, options: GameOptions = {}) {
     this.level = level;
@@ -68,6 +72,7 @@ export class Game {
     this.cueInterval = options.cueInterval ?? runtime?.cueInterval ?? DEFAULT_CUE_INTERVAL;
     this.ghosts = options.ghosts ? [...options.ghosts] : [];
     this.maxGhosts = options.maxGhosts ?? 3;
+    this.maxConsecutiveMisses = options.maxConsecutiveMisses ?? 3;
     this.doors = level.doors.map((door) => ({ door, state: 'pending' as const }));
   }
 
@@ -162,6 +167,7 @@ export class Game {
           d.state = 'cleared';
           this.cleared++;
           this.combo++;
+          this.consecutiveMisses = 0;
           this.bestCombo = Math.max(this.bestCombo, this.combo);
           this.score += 100 + (this.combo - 1) * 25;
           this.events.push('clear');
@@ -169,7 +175,12 @@ export class Game {
           d.state = 'missed';
           this.missed++;
           this.combo = 0;
+          this.consecutiveMisses++;
           this.events.push('miss');
+          if (this.consecutiveMisses >= this.maxConsecutiveMisses) {
+            this.status = 'crashed';
+            this.events.push('crash');
+          }
         }
       }
     }

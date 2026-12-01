@@ -30,6 +30,8 @@ npm run test:watch
 
 Before a door shifts, it flashes a short cue sequence of lanes. Recall it and be in the correct lane when you pass the door. Ghost echoes from previous runs are rendered as translucent trails.
 
+**Crash mechanic:** three consecutive missed doors end the run in a crash (`CRASHED` overlay). Clearing a door resets the consecutive-miss counter.
+
 ## Difficulty tiers
 
 Easy / Medium / Hard (buttons in the top bar, persisted). Higher tiers increase cue length, door count, shift frequency and speed.

@@ -79,7 +79,11 @@ describe('scoring', () => {
 
   it('finishes the run at track end', () => {
     const game = makeGame(1, 'easy');
-    while (game.status === 'running') game.tick(0.1);
+    while (game.status === 'running') {
+      const next = game.level.doors.find((d) => game.distance < d.distance);
+      if (next) game.setLane(next.correctLane);
+      game.tick(0.1);
+    }
     expect(game.status).toBe('finished');
     expect(game.progress).toBe(1);
   });
@@ -138,8 +142,60 @@ describe('game events', () => {
     expect(game.drainEvents()).toEqual([]);
     // run to completion
     let guard = 0;
-    while (game.status === 'running' && guard++ < 10000) game.tick(0.05);
+    while (game.status === 'running' && guard++ < 10000) {
+      const next = game.level.doors.find((d) => game.distance < d.distance);
+      if (next) game.setLane(next.correctLane);
+      game.tick(0.05);
+    }
     const evs = game.drainEvents();
     expect(evs).toContain('finish');
+  });
+});
+
+describe('crash mechanic', () => {
+  it('crashes after 3 consecutive missed doors', () => {
+    const game = makeGame(1, 'easy');
+    // force all doors missed by picking a wrong lane each time
+    let guard = 0;
+    while (game.status === 'running' && guard++ < 10000) {
+      const next = game.level.doors.find((d) => game.distance < d.distance);
+      if (next) {
+        const wrong = ((next.correctLane + 1) % 3) as Lane;
+        game.setLane(wrong);
+      }
+      game.tick(0.05);
+    }
+    expect(game.status).toBe('crashed');
+    expect(game.missed).toBeGreaterThanOrEqual(3);
+  });
+
+  it('resets the consecutive-miss counter on a clear', () => {
+    const game = makeGame(1, 'easy');
+    const doors = game.level.doors;
+    // clear first door
+    game.setLane(doors[0].correctLane);
+    while (game.distance < doors[0].distance) game.tick(0.05);
+    // miss next two
+    for (let i = 1; i <= 2; i++) {
+      const d = doors[i];
+      const wrong = ((d.correctLane + 1) % 3) as Lane;
+      game.setLane(wrong);
+      while (game.distance < d.distance) game.tick(0.05);
+    }
+    expect(game.status).toBe('running');
+    expect(game.missed).toBe(2);
+  });
+
+  it('emits a crash event and stops ticking', () => {
+    const game = makeGame(1, 'easy', { maxConsecutiveMisses: 1 });
+    const d = game.level.doors[0];
+    const wrong = ((d.correctLane + 1) % 3) as Lane;
+    game.setLane(wrong);
+    while (game.distance < d.distance) game.tick(0.05);
+    expect(game.status).toBe('crashed');
+    expect(game.drainEvents()).toContain('crash');
+    const dist = game.distance;
+    game.tick(0.5);
+    expect(game.distance).toBe(dist);
   });
 });
