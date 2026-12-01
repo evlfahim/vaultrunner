@@ -38,4 +38,4 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 - [x] 9. Add localStorage persistence for best score and settings; verify reload keeps best run
 - [x] 10. Add reduced-motion and mute toggles; verify via manual checklist
 - [x] 11. Add seeded shareable level URLs (?seed=) and verify two loads of the same seed produce identical levels
-- [ ] 12. Write README.md: how to run (npm install && npm run dev), how to test, and how to wrap src/core as a plugin (import core, render in content script/iframe)
+- [x] 12. Write README.md: how to run (npm install && npm run dev), how to test, and how to wrap src/core as a plugin (import core, render in content script/iframe)
