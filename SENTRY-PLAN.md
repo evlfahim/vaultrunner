@@ -32,7 +32,7 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 - [x] 3. Write src/core/game.ts: pure update loop (tick, shift, cue recall, ghost echoes, scoring) with no DOM access
 - [x] 4. Write src/core/storage.ts: localStorage wrapper for best score and settings, injectable for tests
 - [x] 5. Add vitest unit tests for level generation, cue recall, and scoring; run npx vitest run
-- [ ] 6. Build src/ui/render.ts: canvas renderer for runner, doors, cues, ghost echoes, and HUD
+- [x] 6. Build src/ui/render.ts: canvas renderer for runner, doors, cues, ghost echoes, and HUD
 - [ ] 7. Build src/main.ts: input handling (arrows/tap), game loop, pause/restart, wire core to UI
 - [ ] 8. Add three difficulty tiers and cue-length scaling; verify with a headless smoke test
 - [ ] 9. Add localStorage persistence for best score and settings; verify reload keeps best run
