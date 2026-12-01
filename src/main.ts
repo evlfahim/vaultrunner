@@ -1,14 +1,20 @@
 import './style.css';
-import { generateLevel, hashSeed } from './core/level.ts';
+import { generateLevel } from './core/level.ts';
+import { resolveSeedParam, numericSeed, shareUrl } from './core/share.ts';
 import { Game, type GhostTrail } from './core/game.ts';
 import { Storage } from './core/storage.ts';
 import type { Difficulty } from './core/types.ts';
 import { Renderer } from './ui/render.ts';
 import { SoundEngine } from './ui/sound.ts';
 
-const params = new URLSearchParams(window.location.search);
-const seedParam = params.get('seed');
-const seed = seedParam !== null ? hashSeed(seedParam) : Math.floor(Math.random() * 0xffffffff);
+const seedParam = resolveSeedParam(window.location.search);
+const seed = numericSeed(seedParam);
+// Keep the URL shareable: reflect the effective seed (random or from URL).
+try {
+  const url = new URL(window.location.href);
+  url.searchParams.set('seed', seedParam);
+  window.history.replaceState(null, '', url.toString());
+} catch { /* ignore */ }
 
 const storage = Storage.fromLocalStorage();
 const settings = storage.getSettings();
@@ -50,6 +56,18 @@ function toggleMotion(): void {
   syncToggleButtons();
 }
 
+const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
+shareBtn?.addEventListener('click', async () => {
+  const url = shareUrl(window.location.origin, window.location.pathname, seedParam);
+  try {
+    await navigator.clipboard.writeText(url);
+    shareBtn.textContent = '✓';
+    setTimeout(() => { shareBtn.textContent = '🔗'; }, 1200);
+  } catch {
+    window.prompt('Copy this link:', url);
+  }
+});
+
 const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
 const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
 muteBtn?.addEventListener('click', () => { sound.unlock(); toggleMute(); });
@@ -59,7 +77,19 @@ motionBtn?.addEventListener('click', () => { sound.unlock(); toggleMotion(); });
 
 function syncToggleButtons(): void {
   const st = storage.getSettings();
-  const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
+  const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
+shareBtn?.addEventListener('click', async () => {
+  const url = shareUrl(window.location.origin, window.location.pathname, seedParam);
+  try {
+    await navigator.clipboard.writeText(url);
+    shareBtn.textContent = '✓';
+    setTimeout(() => { shareBtn.textContent = '🔗'; }, 1200);
+  } catch {
+    window.prompt('Copy this link:', url);
+  }
+});
+
+const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
   const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
   if (muteBtn) {
     muteBtn.setAttribute('aria-pressed', String(st.muted));
@@ -172,6 +202,18 @@ function toggleMotion(): void {
   syncToggleButtons();
 }
 
+const shareBtn = document.querySelector<HTMLButtonElement>('#btn-share');
+shareBtn?.addEventListener('click', async () => {
+  const url = shareUrl(window.location.origin, window.location.pathname, seedParam);
+  try {
+    await navigator.clipboard.writeText(url);
+    shareBtn.textContent = '✓';
+    setTimeout(() => { shareBtn.textContent = '🔗'; }, 1200);
+  } catch {
+    window.prompt('Copy this link:', url);
+  }
+});
+
 const muteBtn = document.querySelector<HTMLButtonElement>('#btn-mute');
 const motionBtn = document.querySelector<HTMLButtonElement>('#btn-motion');
 muteBtn?.addEventListener('click', () => { sound.unlock(); toggleMute(); });
@@ -197,5 +239,6 @@ requestAnimationFrame(frame);
   toggleMute,
   toggleMotion,
   seed,
+  seedParam,
   get difficulty() { return difficulty; },
 };
