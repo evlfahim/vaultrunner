@@ -61,7 +61,12 @@ function frame(time: number): void {
     const st: string = game.status;
     if (st === 'finished' || st === 'crashed') endRun();
   }
-  renderer.render(game, { reducedMotion: storage.getSettings().reducedMotion, timeMs: time });
+  const settingsNow = storage.getSettings();
+  renderer.render(game, {
+    reducedMotion: settingsNow.reducedMotion,
+    timeMs: time,
+    best: storage.getBest(),
+  });
   requestAnimationFrame(frame);
 }
 

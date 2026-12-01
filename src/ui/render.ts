@@ -6,6 +6,8 @@ export interface RenderOptions {
   reducedMotion?: boolean;
   /** Wall-clock time in ms for animation phase. */
   timeMs?: number;
+  /** Best run to display in the HUD/overlays. */
+  best?: { score: number; seed: number; difficulty: string } | null;
 }
 
 const LANE_COLORS = ['#ff6b6b', '#ffd166', '#6bcB77'];
@@ -48,6 +50,7 @@ export class Renderer {
     const h = this.height;
     const reduced = opts.reducedMotion ?? false;
     const t = (opts.timeMs ?? 0) / 1000;
+    const best = opts.best ?? null;
 
     // Background
     ctx.fillStyle = '#0d1020';
@@ -145,12 +148,12 @@ export class Renderer {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    this.drawHud(game, w, hudH, reduced, t);
+    this.drawHud(game, w, hudH, reduced, t, best);
 
     // Paused / finished overlays
     if (game.status === 'paused') this.overlay(w, h, 'PAUSED', 'Press P or tap to resume');
-    else if (game.status === 'finished') this.overlay(w, h, 'RUN COMPLETE', `Score ${game.score}`);
-    else if (game.status === 'crashed') this.overlay(w, h, 'CRASHED', `Score ${game.score}`);
+    else if (game.status === 'finished') this.overlay(w, h, 'RUN COMPLETE', `Score ${game.score}${best ? ` · Best ${best.score}` : ''}`);
+    else if (game.status === 'crashed') this.overlay(w, h, 'CRASHED', `Score ${game.score}${best ? ` · Best ${best.score}` : ''}`);
   }
 
   private drawGhost(samples: { distance: number; lane: Lane }[], game: Game, trackTop: number, laneH: number, w: number): void {
@@ -172,7 +175,7 @@ export class Renderer {
     ctx.stroke();
   }
 
-  private drawHud(game: Game, w: number, hudH: number, reduced: boolean, t: number): void {
+  private drawHud(game: Game, w: number, hudH: number, reduced: boolean, t: number, best: { score: number } | null): void {
     const ctx = this.ctx;
     ctx.fillStyle = '#0a0d1a';
     ctx.fillRect(0, 0, w, hudH);
@@ -199,6 +202,13 @@ export class Renderer {
     ctx.fillStyle = '#9aa3c0';
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillText(`${Math.round(game.progress * 100)}%`, w - 16, hudH / 2 + 12);
+
+    if (best) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.fillText(`Best ${best.score}`, 16, hudH - 10);
+    }
 
     // Progress bar
     const barW = w - 32;

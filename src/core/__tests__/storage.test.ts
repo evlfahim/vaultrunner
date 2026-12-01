@@ -77,3 +77,19 @@ describe('Storage', () => {
     expect(s.getSettings().difficulty).toBe('medium');
   });
 });
+
+describe('Storage reload persistence', () => {
+  it('keeps best run and settings across instances (simulated reload)', () => {
+    const store = new MemoryStorage();
+    const first = new Storage(store);
+    first.recordRun(250, 7, 'hard');
+    first.setSettings({ muted: true, difficulty: 'hard', reducedMotion: true });
+    first.addGhost({ seed: 7, difficulty: 'hard', score: 250, samples: [{ distance: 10, lane: 1 }] });
+
+    // Simulate a page reload: new Storage instance over the same backing store
+    const second = new Storage(store);
+    expect(second.getBest()).toEqual({ score: 250, seed: 7, difficulty: 'hard' });
+    expect(second.getSettings()).toEqual({ muted: true, difficulty: 'hard', reducedMotion: true });
+    expect(second.getGhosts()).toHaveLength(1);
+  });
+});

@@ -35,7 +35,7 @@ Core logic lives in src/core (pure TS, no DOM); wrap as a browser extension or W
 - [x] 6. Build src/ui/render.ts: canvas renderer for runner, doors, cues, ghost echoes, and HUD
 - [x] 7. Build src/main.ts: input handling (arrows/tap), game loop, pause/restart, wire core to UI
 - [x] 8. Add three difficulty tiers and cue-length scaling; verify with a headless smoke test
-- [ ] 9. Add localStorage persistence for best score and settings; verify reload keeps best run
+- [x] 9. Add localStorage persistence for best score and settings; verify reload keeps best run
 - [ ] 10. Add reduced-motion and mute toggles; verify via manual checklist
 - [ ] 11. Add seeded shareable level URLs (?seed=) and verify two loads of the same seed produce identical levels
 - [ ] 12. Write README.md: how to run (npm install && npm run dev), how to test, and how to wrap src/core as a plugin (import core, render in content script/iframe)
